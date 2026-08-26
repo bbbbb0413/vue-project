@@ -79,4 +79,11 @@ Scaffolding project in /Users/seungwon/Documents/수업자료/vue
 
    git init && git add -A && git commit -m "initial commit"
 
-```# vue-project
+```
+
+### 3. Wedther Component 
+
+1. BaseDashboardCard 개선
+title을 props로 부모로 부터 전달받게하여 대시보드 제목을 한곳에서 관리할수 있도록 개선(현재 SearchBar 와 Parent에 존재함)
+
+
