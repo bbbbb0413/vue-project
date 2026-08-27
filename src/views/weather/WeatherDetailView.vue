@@ -43,10 +43,11 @@ const load = async (id) => {
       params: { lat, lon, appid: API_KEY },
     })
 
-    // 요구사항 3: OpenWeatherMap이 아닌 외부 무료 API(REST Countries)로 국기 이미지 조회
-    const countryRes = await axios.get(`https://restcountries.com/v3.1/name/${meta.country}`, {
-      params: { fields: 'flags' },
+    // 요구사항 3: OpenWeatherMap이 아닌 외부 무료 API(Open-Meteo 지오코딩, 키 불필요)로 국가/시간대 조회
+    const geoRes = await axios.get('https://geocoding-api.open-meteo.com/v1/search', {
+      params: { name: meta.query, count: 1, language: 'ko', format: 'json' },
     })
+    const geoInfo = geoRes.data.results?.[0]
 
     weather.value = {
       id: meta.id,
@@ -56,7 +57,8 @@ const load = async (id) => {
       humidity: weatherRes.data.main.humidity,
       wind: weatherRes.data.wind.speed,
       aqi: airRes.data.list[0].main.aqi,
-      flagUrl: countryRes.data[0]?.flags?.png ?? '',
+      country: geoInfo?.country ?? '-',
+      timezone: geoInfo?.timezone ?? '-',
     }
   } catch (error) {
     console.error('상세 날씨 정보 조회 실패:', error)
@@ -86,10 +88,7 @@ const goBack = () => router.push({ name: 'weather-home' })
   </section>
 
   <section v-else-if="weather" class="detail">
-    <h2>
-      <img v-if="weather.flagUrl" :src="weather.flagUrl" alt="국기" class="flag" />
-      {{ weather.name }} 상세 기상관측
-    </h2>
+    <h2>{{ weather.name }} 상세 기상관측</h2>
 
     <dl class="spec">
       <div>
@@ -116,6 +115,14 @@ const goBack = () => router.push({ name: 'weather-home' })
         <dt>대기질(AQI)</dt>
         <dd>{{ aqiLabel }}</dd>
       </div>
+      <div>
+        <dt>국가</dt>
+        <dd>{{ weather.country }}</dd>
+      </div>
+      <div>
+        <dt>시간대</dt>
+        <dd>{{ weather.timezone }}</dd>
+      </div>
     </dl>
 
     <button type="button" @click="favoritesStore.toggleFavorite(weather.id)">
@@ -132,11 +139,6 @@ const goBack = () => router.push({ name: 'weather-home' })
 </template>
 
 <style scoped>
-.flag {
-  width: 24px;
-  vertical-align: middle;
-  margin-right: 0.4rem;
-}
 .spec {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
