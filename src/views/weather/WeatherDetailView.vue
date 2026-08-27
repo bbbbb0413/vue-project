@@ -83,79 +83,42 @@ const goBack = () => router.push({ name: 'weather-home' })
   </section>
 
   <section v-else-if="loadError" class="detail">
-    <h2>{{ loadError }}</h2>
-    <button type="button" @click="goBack">← 대시보드로</button>
+    <el-alert :title="loadError" type="error" :closable="false" show-icon />
+    <el-button class="back-btn" @click="goBack">← 대시보드로</el-button>
   </section>
 
   <section v-else-if="weather" class="detail">
     <h2>{{ weather.name }} 상세 기상관측</h2>
 
-    <dl class="spec">
-      <div>
-        <dt>도시 코드</dt>
-        <dd>{{ weather.id }}</dd>
-      </div>
-      <div>
-        <dt>현재 기온</dt>
-        <dd>{{ configStore.toDisplayTemp(weather.temp) }}{{ configStore.unitSymbol }}</dd>
-      </div>
-      <div>
-        <dt>날씨</dt>
-        <dd>{{ weather.status }}</dd>
-      </div>
-      <div>
-        <dt>습도</dt>
-        <dd>{{ weather.humidity }}%</dd>
-      </div>
-      <div>
-        <dt>풍속</dt>
-        <dd>{{ weather.wind }}m/s</dd>
-      </div>
-      <div>
-        <dt>대기질(AQI)</dt>
-        <dd>{{ aqiLabel }}</dd>
-      </div>
-      <div>
-        <dt>국가</dt>
-        <dd>{{ weather.country }}</dd>
-      </div>
-      <div>
-        <dt>시간대</dt>
-        <dd>{{ weather.timezone }}</dd>
-      </div>
-    </dl>
+    <el-descriptions :column="2" border class="spec">
+      <el-descriptions-item label="도시 코드">{{ weather.id }}</el-descriptions-item>
+      <el-descriptions-item label="현재 기온">{{ configStore.toDisplayTemp(weather.temp) }}{{ configStore.unitSymbol }}</el-descriptions-item>
+      <el-descriptions-item label="날씨">{{ weather.status }}</el-descriptions-item>
+      <el-descriptions-item label="습도">{{ weather.humidity }}%</el-descriptions-item>
+      <el-descriptions-item label="풍속">{{ weather.wind }}m/s</el-descriptions-item>
+      <el-descriptions-item label="대기질(AQI)">{{ aqiLabel }}</el-descriptions-item>
+      <el-descriptions-item label="국가">{{ weather.country }}</el-descriptions-item>
+      <el-descriptions-item label="시간대">{{ weather.timezone }}</el-descriptions-item>
+    </el-descriptions>
 
-    <button type="button" @click="favoritesStore.toggleFavorite(weather.id)">
+    <el-button :type="favoritesStore.isFavorite(weather.id) ? 'warning' : 'default'" @click="favoritesStore.toggleFavorite(weather.id)">
       {{ favoritesStore.isFavorite(weather.id) ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기 추가' }}
-    </button>
-    <button type="button" @click="goBack">← 대시보드로</button>
+    </el-button>
+    <el-button @click="goBack">← 대시보드로</el-button>
   </section>
 
   <section v-else class="detail">
     <h2>존재하지 않는 도시 코드입니다</h2>
     <p>요청한 코드: {{ cityId }}</p>
-    <button type="button" @click="goBack">← 대시보드로</button>
+    <el-button @click="goBack">← 대시보드로</el-button>
   </section>
 </template>
 
 <style scoped>
 .spec {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 0.75rem 1.5rem;
   margin-bottom: 1.5rem;
 }
-.spec div {
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 0.4rem;
-}
-dt {
-  font-size: 0.8rem;
-  opacity: 0.6;
-}
-dd {
-  margin: 0.2rem 0 0;
-  font-size: 1.25rem;
-  font-weight: 600;
+.back-btn {
+  margin-top: 1rem;
 }
 </style>

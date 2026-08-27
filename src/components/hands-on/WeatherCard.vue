@@ -20,35 +20,22 @@ const configStore = useConfigStore()
     <h4>{{ cityItem.name }} ({{ cityItem.status }})</h4>
     <p>현재 기온: {{ configStore.toDisplayTemp(cityItem.temp) }}{{ configStore.unitSymbol }}</p>
 
-    <span v-if="cityItem.temp >= 25" class="badge hot">🔥 더움</span>
-    <span v-else class="badge cool">❄️ 선선함</span>
+    <el-tag v-if="cityItem.temp >= 25" type="danger">🔥 더움</el-tag>
+    <el-tag v-else type="primary">❄️ 선선함</el-tag>
 
-    <button class="btn-detail" @click.stop="emit('click-detail', cityItem.name, cityItem.status)">상세보기</button>
+    <el-button class="btn-detail" size="small" type="primary" plain @click.stop="emit('click-detail', cityItem.name, cityItem.status)">상세보기</el-button>
   </div>
 </template>
 
 <style scoped>
 .weather-card {
-  background: #fff;
+  background: #f5f7fa;
   border: 1px solid #dee2e6;
   padding: 12px;
   margin-bottom: 10px;
   border-radius: 6px;
   cursor: pointer;
   position: relative;
-}
-.badge {
-  display: inline-block;
-  padding: 4px 8px;
-  font-size: 12px;
-  border-radius: 4px;
-  color: #fff;
-}
-.hot {
-  background-color: #ff7675;
-}
-.cool {
-  background-color: #74b9ff;
 }
 .btn-detail {
   position: absolute;

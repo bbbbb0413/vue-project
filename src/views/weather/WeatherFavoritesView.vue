@@ -15,11 +15,11 @@ const goDetail = (id) => router.push({ name: 'weather-detail', params: { cityId:
 <template>
   <section>
     <h2>즐겨찾는 지역</h2>
-    <p v-if="!list.length">즐겨찾기한 지역이 없습니다.</p>
-    <ul class="fav">
+    <el-empty v-if="!list.length" description="즐겨찾기한 지역이 없습니다." />
+    <ul v-else class="fav">
       <li v-for="w in list" :key="w.id">
-        <button type="button" @click="goDetail(w.id)">{{ w.name }} 상세보기</button>
-        <button type="button" @click="favoritesStore.toggleFavorite(w.id)">해제</button>
+        <el-button type="primary" plain @click="goDetail(w.id)">{{ w.name }} 상세보기</el-button>
+        <el-button @click="favoritesStore.toggleFavorite(w.id)">해제</el-button>
       </li>
     </ul>
   </section>

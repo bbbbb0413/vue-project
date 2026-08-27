@@ -5,18 +5,14 @@ defineProps({
 </script>
 
 <template>
-  <section class="card">
-    <h3 v-if="title" class="card-title">{{ title }}</h3>
+  <el-card class="dashboard-card" shadow="hover">
+    <template v-if="title" #header>{{ title }}</template>
     <slot />
-  </section>
+  </el-card>
 </template>
 
 <style scoped>
-.base-dashboard-card {
-  background: #f8f9fa;
-  padding: 15px;
-  border-radius: 8px;
+.dashboard-card {
   margin-bottom: 15px;
-  border: 1px solid #e9ecef;
 }
 </style>

@@ -21,6 +21,8 @@ const removeItem = (index) => {
     <h3>1) 객체(Object) reactive</h3>
     <p>이름: {{ userReactive.name }} / 나이: {{ userReactive.age }}세</p>
     <button @click="celebrateReactive">reactive 나이 한 살 추가</button>
+    <h3>2) 배열(Array) reactive</h3>
+    <button @click="addItem">과일 추가</button>
     <ul>
       <li v-for="(item, index) in items" :key="index">
         {{ item }}

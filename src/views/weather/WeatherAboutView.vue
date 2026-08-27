@@ -1,19 +1,35 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 </script>
 
 <template>
-  <section class="about">
-    <h2>서비스 소개</h2>
-    <p>
-      Vue 3 Composition API와 Vue Router 기반으로 제작한 기상 대시보드 실습 프로젝트입니다. Mock Data를 사용하며, 도시 카드 클릭 시 동적 경로
-      매칭(<code>/weather/:cityId</code>)을 통해 상세 관측 정보를 조회합니다.
-    </p>
-    <ul>
-      <li>라우터 지연 로딩(Lazy Loading)으로 초기 번들 최소화</li>
-      <li>중첩 라우팅으로 대시보드 영역 레이아웃 공유</li>
-      <li>Catch-all Route로 잘못된 경로 처리</li>
-    </ul>
-    <RouterLink :to="{ name: 'weather-home' }">← 메인 대시보드로 돌아가기</RouterLink>
-  </section>
+  <el-row justify="center">
+    <el-col :xs="24" :sm="18" :md="14">
+      <el-card shadow="never">
+        <template #header>
+          <h2 style="margin: 0">서비스 소개</h2>
+        </template>
+
+        <el-text size="large">
+          Vue 3 Composition API, Vue Router, Pinia로 만든 실시간 기상 대시보드입니다. OpenWeatherMap API로 실제 날씨 데이터를 가져오고, 도시 카드를
+          클릭하면 동적 경로(<code>/weather/:cityId</code>)로 이동해 상세 정보를 확인할 수 있습니다.
+        </el-text>
+
+        <el-divider />
+
+        <el-space direction="vertical" alignment="start" :size="12" fill>
+          <div><el-tag type="success">실시간 데이터</el-tag> OpenWeatherMap API로 실제 온도 · 날씨 · 대기질 조회</div>
+          <div><el-tag type="success">단위 변환</el-tag> 섭씨/화씨 단위를 버튼 하나로 전환</div>
+          <div><el-tag type="success">즐겨찾기</el-tag> 관심 도시를 저장하고 목록에서 바로 확인</div>
+          <div><el-tag type="success">라우팅</el-tag> 지연 로딩 + 중첩 라우팅으로 화면 구성</div>
+        </el-space>
+
+        <el-divider />
+
+        <el-button type="primary" @click="router.push({ name: 'weather-home' })">← 메인 대시보드로 돌아가기</el-button>
+      </el-card>
+    </el-col>
+  </el-row>
 </template>

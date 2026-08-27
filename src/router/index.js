@@ -37,7 +37,6 @@ const autoRoutes = Object.entries(modules)
 const weatherRoutes = {
   path: '/weather',
   component: () => import('../views/weather/WeatherLayout.vue'),
-  meta: { group: 'exercise/router', label: 'Weather Dashboard' },
   children: [
     {
       path: '',

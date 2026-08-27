@@ -6,8 +6,8 @@ const configStore = useConfigStore()
 
 <template>
   <div class="unit-toggler">
-    <span>단위: <strong>{{ configStore.unit === 'celsius' ? '섭씨(℃)' : '화씨(℉)' }}</strong></span>
-    <button type="button" @click="configStore.toggleUnit">단위 변경</button>
+    <span>단위:</span>
+    <el-switch :model-value="configStore.unit === 'fahrenheit'" active-text="화씨(℉)" inactive-text="섭씨(℃)" @change="configStore.toggleUnit" />
   </div>
 </template>
 
@@ -18,12 +18,5 @@ const configStore = useConfigStore()
   gap: 0.5rem;
   margin-left: auto;
   font-size: 0.9rem;
-}
-.unit-toggler button {
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-background-soft);
-  cursor: pointer;
 }
 </style>

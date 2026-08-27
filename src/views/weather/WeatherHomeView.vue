@@ -70,10 +70,10 @@ const goDetail = (name) => {
     <SearchBar :current-query="keyword" @update-query="onUpdateQuery" />
 
     <p v-if="isLoading" class="msg">날씨 데이터를 불러오는 중입니다...</p>
-    <p v-else-if="loadError" class="empty">{{ loadError }}</p>
+    <el-alert v-else-if="loadError" :title="loadError" type="error" :closable="false" show-icon />
     <template v-else>
       <p v-if="message" class="msg">{{ message }}</p>
-      <p v-if="!filtered.length" class="empty">"{{ keyword }}"에 해당하는 도시가 없습니다.</p>
+      <el-empty v-if="!filtered.length" :description='`"${keyword}"에 해당하는 도시가 없습니다.`' />
 
       <div class="grid">
         <BaseDashboardCard v-for="w in filtered" :key="w.id" :title="w.name">
@@ -96,8 +96,5 @@ const goDetail = (name) => {
   background: #f1f3f5;
   border-radius: 6px;
   font-size: 0.9rem;
-}
-.empty {
-  opacity: 0.6;
 }
 </style>

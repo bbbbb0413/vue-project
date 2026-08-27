@@ -13,8 +13,7 @@ defineProps({
 
 <template>
   <div class="search-inner">
-    <!-- <h3>🔍 도시 검색</h3> -->
-    <input type="text" :value="currentQuery" @input="$emit('update-query', $event.target.value)" placeholder="검색할 도시 이름 입력" />
+    <el-input :model-value="currentQuery" placeholder="검색할 도시 이름 입력" clearable @input="$emit('update-query', $event)" @clear="$emit('update-query', '')" />
     <p>
       검색 중인 도시: <strong>{{ currentQuery }}</strong>
     </p>
