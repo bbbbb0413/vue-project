@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
+import UnitToggler from '@/components/hands-on/UnitToggler.vue'
 </script>
 
 <template>
@@ -8,6 +9,7 @@ import { RouterLink, RouterView } from 'vue-router'
       <RouterLink :to="{ name: 'weather-home' }">대시보드</RouterLink>
       <RouterLink :to="{ name: 'weather-favorites' }">즐겨찾기</RouterLink>
       <RouterLink :to="{ name: 'weather-about' }">서비스 소개</RouterLink>
+      <UnitToggler />
     </nav>
     <RouterView v-slot="{ Component }">
       <transition name="fade" mode="out-in">

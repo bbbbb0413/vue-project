@@ -1,7 +1,10 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import axios from 'axios'
 import { findWeather } from '@/data/weathers'
+import { useConfigStore } from '@/stores/configStore'
+import { useFavoritesStore } from '@/stores/favoritesStore'
 
 const props = defineProps({
   cityId: { type: String, required: true },
@@ -9,20 +12,84 @@ const props = defineProps({
 
 const router = useRouter()
 const weather = ref(null)
+const isLoading = ref(false)
+const loadError = ref('')
+const configStore = useConfigStore()
+const favoritesStore = useFavoritesStore()
 
-const load = (id) => {
-  weather.value = findWeather(id)
+const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY
+
+// 대기질 지수(1~5)를 사람이 읽기 쉬운 문구로 변환
+const AQI_LABELS = { 1: '좋음', 2: '보통', 3: '민감군 주의', 4: '나쁨', 5: '매우 나쁨' }
+
+const load = async (id) => {
+  const meta = findWeather(id)
+  if (!meta) {
+    weather.value = null
+    return
+  }
+
+  isLoading.value = true
+  loadError.value = ''
+  try {
+    // 요구사항 1: OpenWeatherMap 실시간 날씨
+    const weatherRes = await axios.get('https://api.openweathermap.org/data/2.5/weather', {
+      params: { q: meta.query, appid: API_KEY, units: 'metric', lang: 'kr' },
+    })
+    const { lat, lon } = weatherRes.data.coord
+
+    // 요구사항 2: OpenWeatherMap의 다른 무료 API(대기오염) 추가 연동
+    const airRes = await axios.get('https://api.openweathermap.org/data/2.5/air_pollution', {
+      params: { lat, lon, appid: API_KEY },
+    })
+
+    // 요구사항 3: OpenWeatherMap이 아닌 외부 무료 API(REST Countries)로 국기 이미지 조회
+    const countryRes = await axios.get(`https://restcountries.com/v3.1/name/${meta.country}`, {
+      params: { fields: 'flags' },
+    })
+
+    weather.value = {
+      id: meta.id,
+      name: meta.name,
+      temp: weatherRes.data.main.temp,
+      status: weatherRes.data.weather[0].description,
+      humidity: weatherRes.data.main.humidity,
+      wind: weatherRes.data.wind.speed,
+      aqi: airRes.data.list[0].main.aqi,
+      flagUrl: countryRes.data[0]?.flags?.png ?? '',
+    }
+  } catch (error) {
+    console.error('상세 날씨 정보 조회 실패:', error)
+    loadError.value = '상세 날씨 정보를 가져오지 못했습니다. API 키를 확인해주세요.'
+    weather.value = null
+  } finally {
+    isLoading.value = false
+  }
 }
 
 onMounted(() => load(props.cityId))
 watch(() => props.cityId, load)
 
+const aqiLabel = computed(() => (weather.value ? (AQI_LABELS[weather.value.aqi] ?? '알 수 없음') : ''))
+
 const goBack = () => router.push({ name: 'weather-home' })
 </script>
 
 <template>
-  <section v-if="weather" class="detail">
-    <h2>{{ weather.name }} 상세 기상관측</h2>
+  <section v-if="isLoading" class="detail">
+    <p>상세 날씨 정보를 불러오는 중입니다...</p>
+  </section>
+
+  <section v-else-if="loadError" class="detail">
+    <h2>{{ loadError }}</h2>
+    <button type="button" @click="goBack">← 대시보드로</button>
+  </section>
+
+  <section v-else-if="weather" class="detail">
+    <h2>
+      <img v-if="weather.flagUrl" :src="weather.flagUrl" alt="국기" class="flag" />
+      {{ weather.name }} 상세 기상관측
+    </h2>
 
     <dl class="spec">
       <div>
@@ -31,14 +98,29 @@ const goBack = () => router.push({ name: 'weather-home' })
       </div>
       <div>
         <dt>현재 기온</dt>
-        <dd>{{ weather.temp }}℃</dd>
+        <dd>{{ configStore.toDisplayTemp(weather.temp) }}{{ configStore.unitSymbol }}</dd>
       </div>
       <div>
         <dt>날씨</dt>
         <dd>{{ weather.status }}</dd>
       </div>
+      <div>
+        <dt>습도</dt>
+        <dd>{{ weather.humidity }}%</dd>
+      </div>
+      <div>
+        <dt>풍속</dt>
+        <dd>{{ weather.wind }}m/s</dd>
+      </div>
+      <div>
+        <dt>대기질(AQI)</dt>
+        <dd>{{ aqiLabel }}</dd>
+      </div>
     </dl>
 
+    <button type="button" @click="favoritesStore.toggleFavorite(weather.id)">
+      {{ favoritesStore.isFavorite(weather.id) ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기 추가' }}
+    </button>
     <button type="button" @click="goBack">← 대시보드로</button>
   </section>
 
@@ -50,6 +132,11 @@ const goBack = () => router.push({ name: 'weather-home' })
 </template>
 
 <style scoped>
+.flag {
+  width: 24px;
+  vertical-align: middle;
+  margin-right: 0.4rem;
+}
 .spec {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
