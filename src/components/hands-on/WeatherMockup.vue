@@ -2,36 +2,11 @@
 import { ref } from 'vue'
 
 const weatherList = ref([
-  {
-    id: 'city_01',
-    name: '서울',
-    temp: 28,
-    status: '맑음',
-  },
-  {
-    id: 'city_02',
-    name: '수원',
-    temp: 24,
-    status: '비',
-  },
-  {
-    id: 'city_03',
-    name: '부산',
-    temp: 26,
-    status: '구름',
-  },
-  {
-    id: 'city_04',
-    name: '속초',
-    temp: 21,
-    status: '눈',
-  },
-  {
-    id: 'city_05',
-    name: 'LA',
-    temp: 30,
-    status: '맑음',
-  },
+  { id: 'city_01', name: '서울', temp: 28, status: '맑음' },
+  { id: 'city_02', name: '수원', temp: 24, status: '비' },
+  { id: 'city_03', name: '부산', temp: 26, status: '구름' },
+  { id: 'city_04', name: '속초', temp: 21, status: '눈' },
+  { id: 'city_05', name: 'LA', temp: 30, status: '맑음' },
 ])
 
 const searchQuery = ref('')
@@ -45,6 +20,7 @@ const showDetail = (cityName, status) => {
   <div class="dashboard-wrapper">
     <section class="search-box">
       <h3>🔍 도시 검색</h3>
+
       <input type="text" :value="searchQuery" @input="(e) => (searchQuery = e.target.value)" placeholder="검색할 도시 이름 입력" />
       <p>
         검색 중인 도시: <strong>{{ searchQuery }}</strong>

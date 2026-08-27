@@ -20,6 +20,7 @@ const grouped = computed(() =>
   <header class="header">
     <RouterLink to="/">Home</RouterLink>
     <RouterLink to="/about">About</RouterLink>
+    <RouterLink to="/weather">Weather</RouterLink>
   </header>
 
   <!-- 목록 화면 -->

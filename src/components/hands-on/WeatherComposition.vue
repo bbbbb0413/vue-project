@@ -6,6 +6,8 @@ const weatherList = ref([
   { id: 'city_01', name: '서울', temp: 28, status: '맑음' },
   { id: 'city_02', name: '수원', temp: 24, status: '비' },
   { id: 'city_03', name: '부산', temp: 26, status: '구름' },
+  { id: 'city_04', name: '속초', temp: 21, status: '눈' },
+  { id: 'city_05', name: 'LA', temp: 30, status: '맑음' },
 ])
 
 const searchQuery = ref('')
@@ -29,6 +31,27 @@ watchEffect(() => {
   console.log(`🤖 [watchEffect 자동 호출] 현재 검색어 '${searchQuery.value}'에 매칭되는 API 데이터를 필터링합니다.`)
 })
 
+// [추가 1] 반응형 상태: 더운 도시(25도 이상)만 볼지 여부
+const showHotOnly = ref(false)
+
+// [추가 2] Computed: 검색 결과에 '더움 필터'를 한 번 더 적용한 최종 목록
+const visibleWeatherList = computed(() => {
+  if (!showHotOnly.value) {
+    return filteredWeatherList.value
+  }
+  return filteredWeatherList.value.filter((item) => item.temp >= 25)
+})
+
+// [추가 3] Computed: 검색 결과 중 더운 도시가 몇 개인지 세기
+const hotCityCount = computed(() => {
+  return filteredWeatherList.value.filter((item) => item.temp >= 25).length
+})
+
+// [추가 4] Watcher: 필터 스위치가 켜지고 꺼질 때만 로그 출력
+watch(showHotOnly, (newVal, oldVal) => {
+  console.log(`🎚️ [watch 감지] 더운 도시 필터: ${oldVal} -> ${newVal} (${newVal ? '켜짐' : '꺼짐'})`)
+})
+
 // 알림 대행 함수
 const showDetail = (cityName, status) => {
   window.alert(`${cityName}의 현재 날씨는 [${status}] 상태입니다.`)
@@ -40,6 +63,13 @@ const showDetail = (cityName, status) => {
     <section class="search-box">
       <h3>🔍 도시 검색</h3>
       <input type="text" :value="searchQuery" @input="(e) => (searchQuery = e.target.value)" placeholder="검색할 도시 이름 입력" />
+
+      <!-- ✅ [추가] 더운 도시만 보기 스위치 -->
+      <label class="filter-toggle">
+        <input type="checkbox" v-model="showHotOnly" />
+        <span>🔥 더운 도시(25°C 이상)만 보기</span>
+      </label>
+
       <p>
         검색 중인 도시: <strong>{{ searchQuery }}</strong>
       </p>
@@ -48,7 +78,14 @@ const showDetail = (cityName, status) => {
     <section class="list-box">
       <h3>🏙️ 지역별 날씨 현황</h3>
 
-      <div v-for="item in filteredWeatherList" :key="item.id" class="weather-card" @click="selectedCityInfo = `${item.name}이 선택되었습니다.`">
+      <!-- [추가] Computed 결과를 보여주는 요약 줄 -->
+      <p class="summary">
+        검색 결과 <strong>{{ filteredWeatherList.length }}</strong
+        >개 중 더운 도시는 <strong>{{ hotCityCount }}</strong
+        >개예요.
+      </p>
+
+      <div v-for="item in visibleWeatherList" :key="item.id" class="weather-card" @click="selectedCityInfo = `${item.name}이 선택되었습니다.`">
         <h4>{{ item.name }} ({{ item.status }})</h4>
         <p>현재 기온: {{ item.temp }}°C</p>
 
@@ -58,8 +95,8 @@ const showDetail = (cityName, status) => {
         <button class="btn-detail" @click.stop="showDetail(item.name, item.status)">상세보기</button>
       </div>
 
-      <p v-if="filteredWeatherList.length === 0" style="text-align: center; color: #e74c3c; padding: 10px 0">
-        😭 검색 결과와 일치하는 도시가 없습니다.
+      <p v-if="visibleWeatherList.length === 0" style="text-align: center; color: #e74c3c; padding: 10px 0">
+        {{ showHotOnly ? '🥶 조건에 맞는 더운 도시가 없습니다.' : '😭 검색 결과와 일치하는 도시가 없습니다.' }}
       </p>
     </section>
 
@@ -260,5 +297,38 @@ const showDetail = (cityName, status) => {
     justify-self: stretch;
     margin-top: 12px;
   }
+}
+
+.filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+  cursor: pointer;
+  user-select: none;
+}
+
+.summary {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text-sub);
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+.filter-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #4f46e5;
+  cursor: pointer;
+}
+
+.summary strong {
+  color: #4f46e5;
 }
 </style>

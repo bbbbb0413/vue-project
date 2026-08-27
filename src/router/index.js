@@ -2,10 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 
 // ── 실습 파일 자동 수집 ──
-const modules = import.meta.glob([
-  '../components/practices/basic/*.vue',
-  '../components/hands-on/*.vue',
-])
+const modules = import.meta.glob(['../components/practices/basic/*.vue', '../components/hands-on/*.vue'])
 
 const toKebab = (s) =>
   s
@@ -37,6 +34,35 @@ const autoRoutes = Object.entries(modules)
   })
   .sort((a, b) => a.path.localeCompare(b.path))
 
+const weatherRoutes = {
+  path: '/weather',
+  component: () => import('../views/weather/WeatherLayout.vue'),
+  meta: { group: 'exercise/router', label: 'Weather Dashboard' },
+  children: [
+    {
+      path: '',
+      name: 'weather-home',
+      component: () => import('../views/weather/WeatherHomeView.vue'),
+    },
+    {
+      path: 'about',
+      name: 'weather-about',
+      component: () => import('../views/weather/WeatherAboutView.vue'),
+    },
+    {
+      path: 'favorites',
+      name: 'weather-favorites',
+      component: () => import('../views/weather/WeatherFavoritesView.vue'),
+    },
+    {
+      path: ':cityId',
+      name: 'weather-detail',
+      component: () => import('../views/weather/WeatherDetailView.vue'),
+      props: true, // params.cityId → props 로 주입
+    },
+  ],
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -53,7 +79,14 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
     },
+    weatherRoutes,
     ...autoRoutes,
+
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../views/NotFoundView.vue'),
+    },
   ],
 })
 
